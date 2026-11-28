@@ -45,7 +45,7 @@ class HeartRateMonitor(object):
                     red_data.pop(0)
 
                 if len(ir_data) == 100:
-                    bpm, valid_bpm, spo2, valid_spo2 = hrcalc.calc_hr_and_spo2(ir_data, red_data)
+                    bpm, valid_bpm, spo2, valid_spo2, rmssd = hrcalc.calc_hr_and_spo2(ir_data, red_data)
                     if valid_bpm:
                         bpms.append(bpm)
                         while len(bpms) > 4:
@@ -56,7 +56,7 @@ class HeartRateMonitor(object):
                             if self.print_result:
                                 print("Finger not detected")
                         if self.print_result:
-                            print("BPM: {0}, SpO2: {1}".format(self.bpm, spo2))
+                            print("BPM: {0}, SpO2: {1}, RMSSD: {2}".format(self.bpm, spo2, rmssd))
 
             time.sleep(self.LOOP_TIME)
 

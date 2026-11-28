@@ -37,10 +37,21 @@ def calc_hr_and_spo2(ir_data, red_data):
     ir_valley_locs, n_peaks = find_peaks(x, BUFFER_SIZE, n_th, 4, 15)
     # print(ir_valley_locs[:n_peaks], ",", end="")
     peak_interval_sum = 0
+
+    # AR: calculate rmssd. Used formula found at https://www.biopac.com/application/ecg-cardiology/advanced-feature/rmssd-for-hrv-analysis/
+    rmssd = 0
     if n_peaks >= 2:
         for i in range(1, n_peaks):
             peak_interval_sum += (ir_valley_locs[i] - ir_valley_locs[i-1])
+
+            # AR: square the difference between each subsequent peak
+            rmssd += (ir_valley_locs[i] - ir_valley_locs[i-1])**2
+
         peak_interval_sum = int(peak_interval_sum / (n_peaks - 1))
+
+        # AR: divide by number of peaks - 1, then take the square root
+        rmssd = (rmssd/(n_peaks - 1))**0.5
+
         hr = int(SAMPLE_FREQ * 60 / peak_interval_sum)
         hr_valid = True
     else:
@@ -119,7 +130,7 @@ def calc_hr_and_spo2(ir_data, red_data):
         spo2 = -999
         spo2_valid = False
 
-    return hr, hr_valid, spo2, spo2_valid
+    return hr, hr_valid, spo2, spo2_valid, rmssd
 
 
 def find_peaks(x, size, min_height, min_dist, max_num):
