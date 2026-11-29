@@ -6,6 +6,7 @@ https://github.com/kevincar/bless/blob/master/examples/server.py
 import logging
 import asyncio
 import threading
+import time
 from max30102.heartrate_monitor import HeartRateMonitor
 
 from bless import (  # type: ignore
@@ -30,7 +31,10 @@ def readRequest(characteristic: BlessGATTCharacteristic, **kwargs) -> bytearray:
 
 # AR: thread for updating the characteristic whenever we get new data from the sensor
 def updateCharacteristic():
-    while(1):
+    global characteristic
+    while 'characteristic' not in globals():
+        time.sleep(1)
+    while True:
         hrm_data_event.wait()
         characteristic.value = f"{hrm.bpm} {hrm.spo2} {hrm.rmssd}"
 
@@ -65,5 +69,5 @@ async def run(loop):
 hrm_data_thread = threading.Thread(target=updateCharacteristic)
 hrm_data_thread.start()
 
-loop = asyncio.get_event_loop()
+loop = asyncio.new_event_loop()
 loop.run_until_complete(run(loop))

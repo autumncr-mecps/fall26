@@ -1,6 +1,6 @@
 
-from max30102 import MAX30102
-import hrcalc
+from max30102.max30102 import MAX30102
+import max30102.hrcalc as hrcalc
 import threading
 import time
 import numpy as np
@@ -18,7 +18,7 @@ class HeartRateMonitor(object):
         self.rmssd = 0
         self.hrm_data_event = hrm_data_event
         self.print_raw = False
-        self.print_result = True
+        self.print_result = False
 
     def run_sensor(self):
         sensor = MAX30102()
@@ -63,7 +63,7 @@ class HeartRateMonitor(object):
                         # AR: In addition to printing, also set the event
                         if self.print_result:
                             print("BPM: {0}, SpO2: {1}, RMSSD: {2}".format(self.bpm, self.spo2, self.rmssd))
-                            self.hrm_data_event.set()
+                        self.hrm_data_event.set()
 
             time.sleep(self.LOOP_TIME)
 
