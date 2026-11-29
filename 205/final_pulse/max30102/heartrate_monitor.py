@@ -5,7 +5,6 @@ import threading
 import time
 import numpy as np
 
-
 class HeartRateMonitor(object):
     """
     A class that encapsulates the max30102 device into a thread
@@ -13,12 +12,13 @@ class HeartRateMonitor(object):
 
     LOOP_TIME = 0.01
 
-    def __init__(self, print_raw=False, print_result=False):
+    def __init__(self, hrm_data_event):
         self.bpm = 0
-        if print_raw is True:
-            print('IR, Red')
-        self.print_raw = print_raw
-        self.print_result = print_result
+        self.spo2 = 0
+        self.rmssd = 0
+        self.hrm_data_event = hrm_data_event
+        self.print_raw = False
+        self.print_result = True
 
     def run_sensor(self):
         sensor = MAX30102()
@@ -28,6 +28,9 @@ class HeartRateMonitor(object):
 
         # run until told to stop
         while not self._thread.stopped:
+            # AR: clear the event
+            self.hrm_data_event.clear()
+
             # check if any data is available
             num_bytes = sensor.get_data_present()
             if num_bytes > 0:
@@ -51,12 +54,16 @@ class HeartRateMonitor(object):
                         while len(bpms) > 4:
                             bpms.pop(0)
                         self.bpm = np.mean(bpms)
+                        self.spo2 = spo2
+                        self.rmssd = rmssd
                         if (np.mean(ir_data) < 50000 and np.mean(red_data) < 50000):
                             self.bpm = 0
                             if self.print_result:
                                 print("Finger not detected")
+                        # AR: In addition to printing, also set the event
                         if self.print_result:
-                            print("BPM: {0}, SpO2: {1}, RMSSD: {2}".format(self.bpm, spo2, rmssd))
+                            print("BPM: {0}, SpO2: {1}, RMSSD: {2}".format(self.bpm, self.spo2, self.rmssd))
+                            self.hrm_data_event.set()
 
             time.sleep(self.LOOP_TIME)
 
