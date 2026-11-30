@@ -6,17 +6,15 @@ from bleak import BleakScanner
 # MAC for server RPi
 DEVICE = "88:A2:9E:D4:7D:B9"
 CHARACTERISTIC = "e33baffb-ce8e-4640-b038-b9aa832bf37f"
+SERVICE = "4fafc201-1fb5-459e-8fcc-c5c9c331914b"
 connected = False
 
 async def main():
-    foundDevices = await BleakScanner.discover()
-    for d in foundDevices:
-        print(d.address)
-    #last_val = 0
     async with BleakClient(DEVICE) as client:
         print("found client")
         while True:
             time.sleep(1)
+            #print(client.services[0])
             dev_value = await client.read_gatt_char(CHARACTERISTIC)
             print(dev_value)
             #dev_value = struct.unpack('f', dev_value)
