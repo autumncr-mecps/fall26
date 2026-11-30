@@ -1,3 +1,4 @@
+# sudo rfcomm connect hci0 2C:CF:67:50:F0:53
 import serial
 import asyncio
 import threading
@@ -14,7 +15,7 @@ hrm.start_sensor()
 def updateCharacteristic():
     while True:
         hrm_data_event.wait()
-        barr = bytearray(f"{hrm.bpm} {hrm.spo2} {hrm.rmssd}", "utf-8")
+        barr = bytearray(f"{hrm.bpm} {hrm.spo2} {hrm.rmssd}\n", "utf-8")
         serial_port.write(barr)
 
 # start monitoring data from the heart rate sensor
