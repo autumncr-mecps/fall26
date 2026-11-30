@@ -70,7 +70,7 @@ int main(int argc, char* argv[])
    printf("make_gaussian_kernel\tblur_x\tblur_y\tderivative_x_y\tmagnitude_x_y\tnon_max_supp\tapply_hysteresis");
    for(i=0; i<IMG_NUM; i++)
    {
-      //printf("\nIMAGE %d\n", i);
+      printf("\n");
       n = i % AVAIL_IMG;
       sprintf(infilename, IMG_IN, n+1);
       /****************************************************************************
@@ -699,7 +699,7 @@ void non_max_supp(short *mag, short *gradx, short *grady, int nrows, int ncols,
 
    clock_t finish = clock();
    double totaltime = (double)(finish-start)/CLOCKS_PER_SEC;
-   printf("%f\n", totaltime);
+   printf("%f\t", totaltime);
 }
 
 /******************************************************************************
