@@ -67,6 +67,7 @@ int main(int argc, char* argv[])
    char outfilename[128];    /* Name of the output "edge" image */
    int i=0, n=0;
 
+   printf("make_gaussian_kernel\tblur_x\tblur_y\tderivative_x_y\tmagnitude_x_y\tnon_max_supp\tapply_hysteresis");
    for(i=0; i<IMG_NUM; i++)
    {
       printf("\nIMAGE %d\n", i);
@@ -178,7 +179,7 @@ void magnitude_x_y(short int *delta_x, short int *delta_y, int rows, int cols,
 
    clock_t finish = clock();
    double totaltime = (double)(finish-start)/CLOCKS_PER_SEC;
-   printf("magnitude_x_y run time %f secs\n", totaltime);
+   printf("%f\t", totaltime);
 }
 
 /*******************************************************************************
@@ -233,7 +234,7 @@ void derivative_x_y(short int *smoothedim, int rows, int cols,
 
    clock_t finish = clock();
    double totaltime = (double)(finish-start)/CLOCKS_PER_SEC;
-   printf("derivative_x_y run time %f secs\n", totaltime);
+   printf("%f\t", totaltime);
 }
 
 /*******************************************************************************
@@ -284,7 +285,7 @@ void gaussian_smooth(unsigned char *image, int rows, int cols, float sigma,
 
    clock_t finish = clock();
    double totaltime = (double)(finish-start)/CLOCKS_PER_SEC;
-   printf("blur_x run time %f secs\n", totaltime);
+   printf("%f\t", totaltime);
 
    /****************************************************************************
    * Blur in the y - direction.
@@ -308,7 +309,7 @@ void gaussian_smooth(unsigned char *image, int rows, int cols, float sigma,
 
    finish = clock();
    totaltime = (double)(finish-start)/CLOCKS_PER_SEC;
-   printf("blur_y run time %f secs\n", totaltime);
+   printf("%f\t", totaltime);
 }
 
 /*******************************************************************************
@@ -346,7 +347,7 @@ void make_gaussian_kernel(float sigma, float *kernel, int *windowsize)
 
    clock_t finish = clock();
    double totaltime = (double)(finish-start)/CLOCKS_PER_SEC;
-   printf("make_gaussian_kernel run time %f secs\n", totaltime);
+   printf("%f\t", totaltime);
 }
 
 /*******************************************************************************
@@ -486,7 +487,7 @@ void apply_hysteresis(short int *mag, unsigned char *nms, int rows, int cols,
    
    clock_t finish = clock();
    double totaltime = (double)(finish-start)/CLOCKS_PER_SEC;
-   printf("apply_hysteresis run time %f secs\n", totaltime);
+   printf("%f\n", totaltime);
 }
 
 /*******************************************************************************
@@ -698,7 +699,7 @@ void non_max_supp(short *mag, short *gradx, short *grady, int nrows, int ncols,
 
    clock_t finish = clock();
    double totaltime = (double)(finish-start)/CLOCKS_PER_SEC;
-   printf("non_max_supp run time %f secs\n", totaltime);
+   printf("%f\n", totaltime);
 }
 
 /******************************************************************************
