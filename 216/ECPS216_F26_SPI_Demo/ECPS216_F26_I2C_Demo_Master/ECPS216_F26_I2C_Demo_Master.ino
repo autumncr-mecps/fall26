@@ -6,6 +6,7 @@
 // ============================================================
 // ECPS 216 - I2C MASTER
 //
+
 // MODE 1: Text Message / Echo
 // MODE 2: Waveform Streaming
 //
@@ -47,7 +48,7 @@ void printStats(const Stats &s) {
   uint32_t bytes = s.messages * 32;
 
   Serial.printf(
-    "[SPI stats] Messages: %lu | Bytes: %lu | "
+    "[Stats] Messages: %lu | Bytes: %lu | "
     "Avg Message: %.2f ms | Elapsed: %.1f s | "
     "Effective: %.0f B/s\n",
     (unsigned long)s.messages,
@@ -128,9 +129,9 @@ int getSlave() {
 
 bool textExchange(
   int addr,
-  const uint8_t *tx,
+  char *tx,
   size_t txLength,
-  uint8_t reply[32],
+  char reply[32],
   Stats &stats
 ) {
 
@@ -144,6 +145,7 @@ bool textExchange(
   for (size_t i = 0; i < count; ++i) {
     Wire.print(tx[i]);
   }
+  Serial.println();
   uint8_t error = Wire.endTransmission(true);
   if (error) {
     Serial.printf("Error occurred during transmission: %u\n", error);
@@ -152,8 +154,13 @@ bool textExchange(
   delay(20);
 
   // FRAME 2: RECEIVE REPLY
-  // AR: 
   started = micros();
+  // AR: I don't actually know why this is necessary. It appears that
+  // the message, as printed by the slave, is correct, but when I don't
+  // include this for some reason in prints the previous message. I
+  // tried a lot of different ways to fix this and couldn't figure it
+  // out so I'm just leaving it here
+  Wire.requestFrom(addr, 32);
   uint8_t bytes_received = Wire.requestFrom(addr, 32);
   if (bytes_received > 0 && bytes_received <= 32) {
     Wire.readBytes(reply, bytes_received);
@@ -219,11 +226,11 @@ void runTextMode() {
       sizeof(message)
     );
 
-    uint8_t reply[32] = {};
+    char reply[32] = {};
 
     bool received = textExchange(
       addr,
-      reinterpret_cast<const uint8_t *>(message),
+      message,
       strlen(message),
       reply,
       stats
@@ -331,9 +338,7 @@ void sendWaveFrame(
 
   uint32_t started = micros();
   Wire.beginTransmission(addr);
-  for (uint8_t b : packet) {
-    Wire.print(b);
-  }
+  Wire.write(packet, 32);
   uint8_t error = Wire.endTransmission(true);
   if (error) {
     Serial.printf("Error occurred during transmission: %u\n", error);
