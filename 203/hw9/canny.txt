@@ -1,0 +1,31 @@
+Unoptimized (HW7):
+Gaussian_Smooth                   0.423 sec
+|------ Gaussian_Kernel 0.000 sec
+|------ BlurX           0.183 sec
+\------ BlurY           0.240 sec
+Derivative_X_Y                    0.052 sec
+Magnitude_X_Y                     0.054 sec
+Non_Max_Supp                      0.129 sec
+Apply_Hysteresis                  0.140 sec
+----------------------- --------------
+TOTAL                             0.796 sec
+
+Optimized:
+Gaussian_Smooth                   0.423 sec
+|------ Gaussian_Kernel 0.000 sec
+|------ BlurX           0.183 sec
+\------ BlurY           0.240 sec
+Derivative_X_Y                    0.052 sec
+Magnitude_X_Y                     0.054 sec
+Non_Max_Supp                      0.129 sec
+Apply_Hysteresis                  0.140 sec
+----------------------- --------------
+TOTAL                             0.796 sec
+
+Speedup BX = ...s / ...s = ...x
+Speedup BY = ...s / ...s = ...x
+Speedup DER = ...s / ...s = ...x
+Speedup MAG = ...s / ...s = ...x
+Speedup NMS = ...s / ...s = ...x
+Speedup AH = ...s / ...s = ...x
+Speedup total = ...s / ...s = ...x
