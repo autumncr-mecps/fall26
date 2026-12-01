@@ -10,22 +10,27 @@ Apply_Hysteresis                  0.140 sec
 ----------------------- --------------
 TOTAL                             0.796 sec
 
-Optimized:
-Gaussian_Smooth                   0.423 sec
+Optimized using -Ofast:
+Gaussian_Smooth                   0.054 sec
 |------ Gaussian_Kernel 0.000 sec
-|------ BlurX           0.183 sec
-\------ BlurY           0.240 sec
-Derivative_X_Y                    0.052 sec
-Magnitude_X_Y                     0.054 sec
-Non_Max_Supp                      0.129 sec
-Apply_Hysteresis                  0.140 sec
+|------ BlurX           0.020 sec
+\------ BlurY           0.034 sec
+Derivative_X_Y                    0.013 sec
+Magnitude_X_Y                     0.006 sec
+Non_Max_Supp                      0.058 sec
+Apply_Hysteresis                  0.046 sec
 ----------------------- --------------
-TOTAL                             0.796 sec
+TOTAL                             0.178 sec
 
-Speedup BX = ...s / ...s = ...x
-Speedup BY = ...s / ...s = ...x
-Speedup DER = ...s / ...s = ...x
-Speedup MAG = ...s / ...s = ...x
-Speedup NMS = ...s / ...s = ...x
-Speedup AH = ...s / ...s = ...x
-Speedup total = ...s / ...s = ...x
+Speedup BX    = 0.183s / 0.020s = 9.33x
+Speedup BY    = 0.240s / 0.034s = 7.07x
+Speedup DER   = 0.052s / 0.013s = 3.97x
+Speedup MAG   = 0.054s / 0.006s = 8.62x
+Speedup NMS   = 0.129s / 0.058s = 2.22x
+Speedup AH    = 0.140s / 0.046s = 2.93x
+Speedup total = 0.796s / 0.178s = 4.48x
+
+Model           Frame Delay   Throughput    Total simulated time
+cannyA9_step1   138 ms        1.256 FPS     ... ms
+cannyA9_step2   178 ms        ... FPS       ... ms
+cannyA9_step3   138 ms        7.246 FPS     ... ms
