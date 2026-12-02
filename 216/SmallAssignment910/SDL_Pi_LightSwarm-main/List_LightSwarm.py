@@ -237,7 +237,7 @@ def calcLogInfo(message, swarmSize, data_points, master_counts, master_counts_to
             trace_log_mem.write(f"{stat}\n")
         # extra newline at the end so it formats nice
         trace_log_mem.write("\n")
-
+'''
         ax_light.cla()
         ax_master.cla()
         ax_totals.cla()
@@ -255,7 +255,7 @@ def calcLogInfo(message, swarmSize, data_points, master_counts, master_counts_to
             bar = ax_totals.bar(swarm_ips[k], round(master_counts_total[k]/total_sum*100),  color=muted_colors[k])
             ax_totals.bar_label(bar, label_type="center")
         plt.draw()
-        plt.pause(0.001)
+        plt.pause(0.001)'''
 
 def startLogFile():
     global f
@@ -303,7 +303,7 @@ startLogFile()
 
 # Run for 10 seconds
 start_time = time.time()
-while(time.time() - start_time < 10) :
+while(time.time() - start_time < 60) :
     if reset_button.is_pressed:
         resetSwarm(s)
 
@@ -329,6 +329,5 @@ while(time.time() - start_time < 10) :
 
 # after 10 seconds, print general memory allocation info
 current, peak = tracemalloc.get_traced_memory()
-tracemalloc.stop()
 print(f"Peak memory allocation: {peak / 1024:,.2f}KB")
 print(f"Final memory allocation: {current / 1024:,.2f}KB")
