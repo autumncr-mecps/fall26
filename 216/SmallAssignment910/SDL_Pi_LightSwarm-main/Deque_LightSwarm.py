@@ -224,37 +224,37 @@ def calcLogInfo(message, swarmSize, data_points, master_counts, master_counts_to
     swarm_led[master].on()
 
     # update the graph
-    #if len(data_points) > LOGLENGTH:
-    removed_point = data_points.popleft()
-    master_counts[removed_point[1]] -= 1
+    if len(data_points) > LOGLENGTH:
+        removed_point = data_points.popleft()
+        master_counts[removed_point[1]] -= 1
 
-    # put this here so it's based on the file structure and not on matplotlib
-    log_time_diff = time.time_ns() - log_time_start
-    trace_log_time.write(f"{log_time_diff}\n")
-    stats = tracemalloc.take_snapshot().statistics("lineno")
-    for stat in stats[:10]:
-        trace_log_mem.write(f"{stat}\n")
-    # extra newline at the end so it formats nice
-    trace_log_mem.write("\n")
+        # put this here so it's based on the file structure and not on matplotlib
+        log_time_diff = time.time_ns() - log_time_start
+        trace_log_time.write(f"{log_time_diff}\n")
+        stats = tracemalloc.take_snapshot().statistics("lineno")
+        for stat in stats[:10]:
+            trace_log_mem.write(f"{stat}\n")
+        # extra newline at the end so it formats nice
+        trace_log_mem.write("\n")
 
-    ax_light.cla()
-    ax_master.cla()
-    ax_totals.cla()
-    setupChart(ax_light, ax_master, ax_totals)
-    for j in np.arange(len(data_points)-1):
-        point = data_points[j]
-        next_point = data_points[j+1]
-        ax_light.plot([point[2],next_point[2]], [point[0],next_point[0]], c=colors[next_point[1]])
-    # plot the counts of who has been the master the past 30 seconds
-    bars = ax_master.bar(swarm_ips, master_counts, color=colors)
-    ax_master.bar_label(bars, label_type="center")
-    # report who has been the master over the lifetime of the server
-    total_sum = sum(master_counts_total)
-    for k in range(len(swarm_ips)):
-        bar = ax_totals.bar(swarm_ips[k], round(master_counts_total[k]/total_sum*100),  color=muted_colors[k])
-        ax_totals.bar_label(bar, label_type="center")
-    plt.draw()
-    plt.pause(0.001)
+        ax_light.cla()
+        ax_master.cla()
+        ax_totals.cla()
+        setupChart(ax_light, ax_master, ax_totals)
+        for j in np.arange(len(data_points)-1):
+            point = data_points[j]
+            next_point = data_points[j+1]
+            ax_light.plot([point[2],next_point[2]], [point[0],next_point[0]], c=colors[next_point[1]])
+        # plot the counts of who has been the master the past 30 seconds
+        bars = ax_master.bar(swarm_ips, master_counts, color=colors)
+        ax_master.bar_label(bars, label_type="center")
+        # report who has been the master over the lifetime of the server
+        total_sum = sum(master_counts_total)
+        for k in range(len(swarm_ips)):
+            bar = ax_totals.bar(swarm_ips[k], round(master_counts_total[k]/total_sum*100),  color=muted_colors[k])
+            ax_totals.bar_label(bar, label_type="center")
+        plt.draw()
+        plt.pause(0.001)
 
 def startLogFile():
     global f
