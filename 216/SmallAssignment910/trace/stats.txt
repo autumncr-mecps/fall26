@@ -1,0 +1,7 @@
+List:
+Peak memory allocation: 5,734.35KB
+Final memory allocation: 5,231.01KB
+
+Deque:
+Peak memory allocation: 5,743.47KB
+Final memory allocation: 5,247.32KB

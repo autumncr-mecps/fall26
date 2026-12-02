@@ -37,7 +37,7 @@ unsigned long packet_clock;
 unsigned long master_clock;
 int packet_timeout = 100;
 int long_packet_timeout = 105;
-int server_log_timeout = 1000;
+int server_log_timeout = 100;
 
 unsigned int localPort = 2911; // local port to listen for UDP packets
 unsigned int serverPort = 2910; // server's port

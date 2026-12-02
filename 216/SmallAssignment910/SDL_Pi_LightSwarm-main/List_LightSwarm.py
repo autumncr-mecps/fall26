@@ -58,7 +58,7 @@ trace_log_time.write("Time taken (ns)\n")
 
 trace_log_mem = open("logs/trace/list_tracelog_mem.txt", "w")
 trace_log_mem.write("Memory trace\n")
-tracemalloc.start()
+#tracemalloc.start()
 snapshots = []
 
 # Setting up the chart(s). Using a dark gray background so that the white shows up
@@ -190,6 +190,7 @@ def resetSwarm(s):
 
 # Calculates the speed of blinking as well as which LED to blink
 def calcLogInfo(message, swarmSize, data_points, master_counts, master_counts_total):
+    tracemalloc.start()
     log_time_start = time.time_ns()
     print("Log From SwarmID:",(message[2]))
 
@@ -237,6 +238,7 @@ def calcLogInfo(message, swarmSize, data_points, master_counts, master_counts_to
             trace_log_mem.write(f"{stat}\n")
         # extra newline at the end so it formats nice
         trace_log_mem.write("\n")
+        tracemalloc.stop()
 '''
         ax_light.cla()
         ax_master.cla()
