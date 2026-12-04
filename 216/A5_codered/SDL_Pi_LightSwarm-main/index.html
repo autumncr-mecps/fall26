@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+  <head>
+    <title>LightSwarm</title>
+  </head>
+  <body>
+    <p id="output"></p>
+    <div style="width: 800px;"><canvas id="acquisitions"></canvas></div>
+
+    <script src="node_modules/chart.js/dist/chart.umd.min.js"></script>
+    <script>
+      let output = document.getElementById("output");
+
+      (async function() {
+        const data = [
+          { year: 2010, count: 10 },
+          { year: 2011, count: 20 },
+          { year: 2012, count: 15 },
+          { year: 2013, count: 25 },
+          { year: 2014, count: 22 },
+          { year: 2015, count: 30 },
+          { year: 2016, count: 28 },
+        ];
+
+        new Chart(
+          document.getElementById('acquisitions'),
+          {
+            type: 'line',
+            data: {
+              labels: data.map(row => row.year),
+              datasets: [
+                {
+                  label: 'Acquisitions by year',
+                  data: data.map(row => row.count)
+                }
+              ]
+            }
+          }
+        );
+      })();
+
+      async function displayRecords() {
+        const records = fetch("http://localhost:3000/latest_records")
+          .then(response => response.json())
+          .then(data => {
+            // parse data into charts
+            output.innerText = JSON.stringify(data);
+          })
+      }
+
+      //const display_interval = setInterval(displayRecords, 1000);
+    </script>
+  </body>
+</html>

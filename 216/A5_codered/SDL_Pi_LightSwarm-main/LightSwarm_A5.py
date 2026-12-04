@@ -16,6 +16,10 @@ from socket import *
 from luma.led_matrix.device import max7219
 from luma.core.interface.serial import spi, noop
 from luma.core.render import canvas
+# imports for mongo
+import os
+from dotenv import load_dotenv
+import pymongo
 
 serial = spi(port=0, device=0, gpio=noop())
 device = max7219(serial, rotate=1)
@@ -47,11 +51,18 @@ swarm_led = (LED(16), LED(20), LED(21))
 swarm_ips = []
 master = -1
 
+# logging
 start_time = time.time()
 data_points = []
 master_counts = [0, 0, 0]
 master_counts_total = [0, 0, 0]
 count = 0
+
+# mongo stuff
+load_dotenv()
+MONGO_URI = os.getenv('MONGODB_URI')
+db_client = pymongo.MongoClient(MONGO_URI)
+a5_collection = db_client["UCI"]["CodeRed"]
 
 # UDP Commands and packets
 def defineServer(s):
@@ -136,7 +147,13 @@ def calcLogInfo(message, swarmSize, data_points, master_counts, master_counts_to
                 data_points.append((light_val, master, round(time.time() - start_time)))
                 master_counts[master] += 1
                 master_counts_total[master] += 1
-                f.write(f"{swarm_ips[master].strip()}, {light_val}, {master_counts_total[master]}\n")
+                global current_log
+                log_val = { 
+                    "log_id": current_log,
+                    "val": light_val,
+                    "master": swarm_ips[master].strip(),
+                    "time_as_master": master_counts_total[master] }
+                a5_collection.insert_one(log_val)
     
     for led in swarm_led:
         led.off()
@@ -158,14 +175,9 @@ def calcLogInfo(message, swarmSize, data_points, master_counts, master_counts_to
                     draw.rectangle((i/4, 0, i/4, line_height), fill="white")
         count = (count + 1) % 4
 
-def startLogFile():
-    global f
-    if "f" in globals():
-        f.close()
-    script_location = Path(__file__).absolute().parent._str
-    filename = script_location + "/logs/lightswarm_log_" + datetime.datetime.now().strftime("%m_%d_%Y__%H_%M_%S") + ".csv"
-    f = open(filename, "w")
-    f.write("master, sensor_data, time_as_master\n")
+def startLog():
+    global current_log
+    current_log = datetime.datetime.now().strftime("%m_%d_%Y__%H_%M_%S")
 
 # set up sockets for UDP
 s=socket(AF_INET, SOCK_DGRAM)
