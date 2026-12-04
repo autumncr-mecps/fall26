@@ -17,8 +17,6 @@ matplotlib.use("TkAgg")
 import matplotlib.pyplot as plt
 import matplotlib.ticker as tkr
 import numpy as np
-import board
-from adafruit_ht16k33.matrix import Matrix8x8
 
 VERSIONNUMBER = 7
 # packet type definitions
