@@ -41,7 +41,7 @@ unsigned long packet_clock;
 unsigned long master_clock;
 int packet_timeout = 100;
 int long_packet_timeout = 105;
-int server_log_timeout = 100;
+int server_log_timeout = 1000;
 
 unsigned int localPort = 2911; // local port to listen for UDP packets
 unsigned int serverPort = 2910; // server's port
@@ -150,7 +150,7 @@ void setup() {
 
   // set up bar graph
   FastLED.addLeds<WS2812, BAR_GRAPH_PIN>(leds, NUM_LEDS);
-  FastLED.setBrightness(128);  // Set global brightness to 50%
+  FastLED.setBrightness(32);
 }
 
 void loop() {
@@ -158,9 +158,9 @@ void loop() {
   swarmClear[mySwarmID] = light_val;
   int led_brightness = map(light_val, 0, 4096, 0, 255);
   analogWrite(STATUS_LED, led_brightness);
-  int bar_num = map(light_val, 0, 4096, 0, 8);
+  int bar_num = map(light_val, 0, 4096, 0, 9);
   for (int i = 0; i < NUM_LEDS; i++) {
-    leds[i] = i < bar_num ? CRGB::Green : CRGB::Black;
+    leds[i] = i < bar_num ? CRGB::Red : CRGB::Black;
   }
   FastLED.show();
 
