@@ -53,10 +53,10 @@ master_counts_total = [0, 0, 0]
 colors = ["white", "green", "red"]
 muted_colors = ["#888888", "#005500", "#880000"]
 
-trace_log_time = open("logs/trace/list_tracelog_time.txt", "w")
+trace_log_time = open("logs/trace/list_tracelog_time_smaller.txt", "w")
 trace_log_time.write("Time taken (ns)\n")
 
-trace_log_mem = open("logs/trace/list_tracelog_mem.txt", "w")
+trace_log_mem = open("logs/trace/list_tracelog_mem_smaller.txt", "w")
 trace_log_mem.write("Memory trace\n")
 #tracemalloc.start()
 snapshots = []

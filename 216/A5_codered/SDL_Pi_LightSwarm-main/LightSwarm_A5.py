@@ -4,19 +4,21 @@
     December 2020
 '''
 from __future__ import print_function
+from pathlib import Path
 from builtins import chr
 from builtins import range
+import math
 import time 
 import datetime
 from gpiozero import LED, Button
 from netifaces import interfaces, ifaddresses, AF_INET
 from socket import *
-from collections import deque 
-import matplotlib
-matplotlib.use("TkAgg")
-import matplotlib.pyplot as plt
-import matplotlib.ticker as tkr
-import numpy as np
+from luma.led_matrix.device import max7219
+from luma.core.interface.serial import spi, noop
+from luma.core.render import canvas
+
+serial = spi(port=0, device=0, gpio=noop())
+device = max7219(serial, rotate=1)
 
 VERSIONNUMBER = 7
 # packet type definitions
@@ -36,7 +38,7 @@ BLINK_BRIGHT_LED = 7
 MYPORT = 2910
 SWARMPORT = 2911
 SWARMSIZE = 3
-LOGLENGTH = 30
+LOGLENGTH = 32
 
 # GPIO outputs
 reset_button = Button(4)
@@ -46,76 +48,10 @@ swarm_ips = []
 master = -1
 
 start_time = time.time()
-data_points = deque([])
+data_points = []
 master_counts = [0, 0, 0]
 master_counts_total = [0, 0, 0]
-colors = ["white", "green", "red"]
-muted_colors = ["#888888", "#005500", "#880000"]
-
-i2c = board.I2C()
-matrix = Matrix8x8(i2c)
-
-# Setting up the chart(s). Using a dark gray background so that the white shows up
-def setupChart(ax_light, ax_master, ax_totals):
-    ax_light.set_title("Light Sensor Readings")
-    ax_light.set_xlabel("Seconds")
-    ax_light.set_ylabel("Photoresistor Reading")
-    ax_light.set_ylim(0, 4096)
-    ax_light.set_facecolor("#222222")
-    ax_light.xaxis.set_major_formatter(   
-        tkr.FuncFormatter(lambda x, _: f"{round(x)}") # rounds them nicely back to 1, 2, 3
-    )
-    ax_light.title.set_color("#BBBBBB")
-    ax_light.yaxis.label.set_color("#BBBBBB")
-    ax_light.xaxis.label.set_color("#BBBBBB")
-    ax_light.tick_params(axis="x", colors="#BBBBBB")
-    ax_light.tick_params(axis="y", colors="#BBBBBB")
-    ax_light.spines["top"].set_color("#BBBBBB")
-    ax_light.spines["right"].set_color("#BBBBBB")
-    ax_light.spines["bottom"].set_color("#BBBBBB")
-    ax_light.spines["left"].set_color("#BBBBBB")
-
-    ax_master.set_title("Masters Last 30 Sec")
-    ax_master.set_xlabel("Last section of IP")
-    ax_master.set_ylabel("Seconds as master")
-    ax_master.set_ylim(0, LOGLENGTH)
-    ax_master.set_facecolor("#222222")
-    ax_master.yaxis.set_major_formatter(   
-        tkr.FuncFormatter(lambda y, _: f"{round(y)}") # rounds them nicely back to 1, 2, 3
-    )
-    ax_master.title.set_color("#BBBBBB")
-    ax_master.yaxis.label.set_color("#BBBBBB")
-    ax_master.xaxis.label.set_color("#BBBBBB")
-    ax_master.tick_params(axis="x", colors="#BBBBBB")
-    ax_master.tick_params(axis="y", colors="#BBBBBB")
-    ax_master.spines["top"].set_color("#BBBBBB")
-    ax_master.spines["right"].set_color("#BBBBBB")
-    ax_master.spines["bottom"].set_color("#BBBBBB")
-    ax_master.spines["left"].set_color("#BBBBBB")
-
-    ax_totals.set_title("Masters All Time")
-    ax_totals.set_xlabel("Last section of IP")
-    ax_totals.set_ylabel("Percent time master")
-    ax_totals.set_ylim(0, 100)
-    ax_totals.set_facecolor("#222222")
-    ax_totals.yaxis.set_major_formatter(   
-        tkr.FuncFormatter(lambda y, _: f"{round(y)}") # rounds them nicely back to 1, 2, 3
-    )
-    ax_totals.title.set_color("#BBBBBB")
-    ax_totals.yaxis.label.set_color("#BBBBBB")
-    ax_totals.xaxis.label.set_color("#BBBBBB")
-    ax_totals.tick_params(axis="x", colors="#BBBBBB")
-    ax_totals.tick_params(axis="y", colors="#BBBBBB")
-    ax_totals.spines["top"].set_color("#BBBBBB")
-    ax_totals.spines["right"].set_color("#BBBBBB")
-    ax_totals.spines["bottom"].set_color("#BBBBBB")
-    ax_totals.spines["left"].set_color("#BBBBBB")
-
-fig, (ax_light, ax_master, ax_totals) = plt.subplots(1, 3, figsize=(12,5), width_ratios=[4, 1, 1])
-fig.patch.set_facecolor("#222222")
-setupChart(ax_light, ax_master, ax_totals)
-plt.ion()
-plt.show()
+count = 0
 
 # UDP Commands and packets
 def defineServer(s):
@@ -168,17 +104,7 @@ def resetSwarm(s):
     for led in swarm_led:
         led.off()
 
-    ax_light.cla()
-    ax_master.cla()
-    ax_totals.cla()
-    setupChart(ax_light, ax_master, ax_totals)
-    global master_counts, master_counts_total, data_points
-    master_counts = [0, 0, 0]
-    master_counts_total = [0, 0, 0]
-    data_points.clear()
-    plt.draw()
-    plt.pause(3)
-
+    time.sleep(3)
     reset_led.off()
     startLogFile()
 
@@ -218,33 +144,26 @@ def calcLogInfo(message, swarmSize, data_points, master_counts, master_counts_to
 
     # update the graph
     if len(data_points) > LOGLENGTH:
-        removed_point = data_points.popleft()
+        removed_point = data_points[0]
+        del data_points[0]
         master_counts[removed_point[1]] -= 1
-
-        ax_light.cla()
-        ax_master.cla()
-        ax_totals.cla()
-        setupChart(ax_light, ax_master, ax_totals)
-        for j in np.arange(len(data_points)-1):
-            point = data_points[j]
-            next_point = data_points[j+1]
-            ax_light.plot([point[2],next_point[2]], [point[0],next_point[0]], c=colors[next_point[1]])
-        # plot the counts of who has been the master the past 30 seconds
-        bars = ax_master.bar(swarm_ips, master_counts, color=colors)
-        ax_master.bar_label(bars, label_type="center")
-        # report who has been the master over the lifetime of the server
-        total_sum = sum(master_counts_total)
-        for k in range(len(swarm_ips)):
-            bar = ax_totals.bar(swarm_ips[k], round(master_counts_total[k]/total_sum*100),  color=muted_colors[k])
-            ax_totals.bar_label(bar, label_type="center")
-        plt.draw()
-        plt.pause(0.001)
+        global count
+        if count == 0:
+            with canvas(device) as draw:
+                for i in range(0, LOGLENGTH, 4):
+                    s = slice(i, i + 4)
+                    vals = data_points[s]
+                    val_avg = (vals[0][0] + vals[1][0] + vals[2][0] + vals[3][0])/4
+                    line_height = math.floor((val_avg/4096) * 8);
+                    draw.rectangle((i/4, 0, i/4, line_height), fill="white")
+        count = (count + 1) % 4
 
 def startLogFile():
     global f
     if "f" in globals():
         f.close()
-    filename = "logs/lightswarm_log_" + datetime.datetime.now().strftime("%m_%d_%Y__%H_%M_%S") + ".csv"
+    script_location = Path(__file__).absolute().parent._str
+    filename = script_location + "/logs/lightswarm_log_" + datetime.datetime.now().strftime("%m_%d_%Y__%H_%M_%S") + ".csv"
     f = open(filename, "w")
     f.write("master, sensor_data, time_as_master\n")
 
@@ -261,8 +180,7 @@ print("--------------")
 
 # first send out DEFINE_SERVER_LOGGER_PACKET to tell swarm where to send logging information 
 defineServer(s)
-plt.draw()
-plt.pause(3)
+time.sleep(3)
 defineServer(s)
 # swarmStatus
 swarmStatus = [[0 for x  in range(6)] for x in range(SWARMSIZE)]
@@ -304,6 +222,5 @@ while(1) :
     if ((message[1]) == LOG_TO_SERVER_PACKET):
         # process the Log Packet
         calcLogInfo(message, SWARMSIZE, data_points, master_counts, master_counts_total)
-
     else:
         print("error message length = ",len(message))
