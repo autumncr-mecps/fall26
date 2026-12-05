@@ -5,39 +5,99 @@
   </head>
   <body>
     <p id="output"></p>
-    <div style="width: 800px;"><canvas id="acquisitions"></canvas></div>
+    <button id="start_monitor" onclick="startMonitoring()">Start Monitoring</button>
+    <div style="width: 800px;"><canvas id="photor_vals"></canvas></div>
+    <div style="width: 800px;"><canvas id="time_as_master"></canvas></div>
 
     <script src="node_modules/chart.js/dist/chart.umd.min.js"></script>
     <script>
       let output = document.getElementById("output");
+      let update_interval;
+      const master_colors = {
+        "72": "#BBBBBB",
+        "73": "#FF0000",
+        "74": "#00FF00"
+      }
 
-      (async function() {
+      function setupChart() {
         const data = [
-          { year: 2010, count: 10 },
-          { year: 2011, count: 20 },
-          { year: 2012, count: 15 },
-          { year: 2013, count: 25 },
-          { year: 2014, count: 22 },
-          { year: 2015, count: 30 },
-          { year: 2016, count: 28 },
+          { light_val: 2010, master: 73, time_as_master: 1, timestamp: 0 },
+          { light_val: 1919, master: 73, time_as_master: 2, timestamp: 1 },
+          { light_val: 3214, master: 72, time_as_master: 1, timestamp: 2 },
+          { light_val: 3512, master: 72, time_as_master: 2, timestamp: 3 },
+          { light_val: 3343, master: 72, time_as_master: 3, timestamp: 4 },
         ];
 
         new Chart(
-          document.getElementById('acquisitions'),
+          document.getElementById('photor_vals'),
           {
             type: 'line',
             data: {
-              labels: data.map(row => row.year),
+              labels: data.map(row => row.timestamp),
               datasets: [
                 {
-                  label: 'Acquisitions by year',
-                  data: data.map(row => row.count)
+                  label: 'Photoresistor Value',
+                  data: data.map(row => row.light_val),
+                  backgroundColor: data.map(row => master_colors[row.master]),
+                  segment: {
+                    borderColor: ((ctx) => { return ctx.p0.options.backgroundColor })
+                  }
                 }
               ]
+            },
+            options: {
+              scales: {
+                y: {
+                  suggestedMin: 0,
+                  suggestedMax: 4096
+                }
+              }
             }
           }
         );
-      })();
+
+        let masters = [];
+        let found_masters = [];
+        for (let i = data.length - 1; i > -1; i--) {
+          if (found_masters.indexOf(data[i].master) == -1) {
+              masters.unshift({
+                "master": data[i].master, 
+                "time_as_master": data[i].time_as_master,
+                "color": master_colors[data[i].master]
+              });
+              found_masters.unshift(data[i].master);
+          }
+        }
+
+        new Chart(
+          document.getElementById('time_as_master'),
+          {
+            type: 'bar',
+            data: {
+              labels: masters.map(row => row.master),
+              datasets: [
+                {
+                  label: 'Time as Master',
+                  data: masters.map(row => row.time_as_master),
+                  backgroundColor: masters.map(row => row.color)
+                }
+              ]
+            },
+            options: {
+            }
+          }
+        );
+      }
+      setupChart();
+
+      function startMonitoring() {
+        if (update_interval) {
+          clearInterval(update_interval);
+        }
+        else {
+          update_interval = setInterval(displayRecords, 1000);
+        }
+      }
 
       async function displayRecords() {
         const records = fetch("http://localhost:3000/latest_records")
@@ -47,8 +107,6 @@
             output.innerText = JSON.stringify(data);
           })
       }
-
-      //const display_interval = setInterval(displayRecords, 1000);
     </script>
   </body>
 </html>

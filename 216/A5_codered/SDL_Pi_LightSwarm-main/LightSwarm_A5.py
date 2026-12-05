@@ -152,7 +152,9 @@ def calcLogInfo(message, swarmSize, data_points, master_counts, master_counts_to
                     "log_id": current_log,
                     "val": light_val,
                     "master": swarm_ips[master].strip(),
-                    "time_as_master": master_counts_total[master] }
+                    "time_as_master": master_counts_total[master],
+                    "timestamp": round(time.time() - start_time)
+                }
                 a5_collection.insert_one(log_val)
     
     for led in swarm_led:
