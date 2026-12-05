@@ -2,10 +2,17 @@
 <html>
   <head>
     <title>LightSwarm</title>
+    <style>
+      button {
+        background-color: cornflowerblue;
+        padding: 10px;
+        color: #444;
+      }
+    </style>
   </head>
   <body>
     <p id="output"></p>
-    <button id="start_monitor" onclick="startMonitoring()">Start Monitoring</button>
+    <button id="start_monitor" onclick="startMonitoring(this)">Start Monitoring</button>
     <div style="width: 800px;"><canvas id="photor_vals"></canvas></div>
     <div style="width: 800px;"><canvas id="time_as_master"></canvas></div>
 
@@ -19,14 +26,14 @@
         "74": "#00FF00"
       }
 
-      function setupChart() {
-        const data = [
+      function setupChart(data) {
+        /*const data = [
           { light_val: 2010, master: 73, time_as_master: 1, timestamp: 0 },
           { light_val: 1919, master: 73, time_as_master: 2, timestamp: 1 },
           { light_val: 3214, master: 72, time_as_master: 1, timestamp: 2 },
           { light_val: 3512, master: 72, time_as_master: 2, timestamp: 3 },
           { light_val: 3343, master: 72, time_as_master: 3, timestamp: 4 },
-        ];
+        ];*/
 
         new Chart(
           document.getElementById('photor_vals'),
@@ -90,12 +97,14 @@
       }
       setupChart();
 
-      function startMonitoring() {
+      function startMonitoring(btn) {
         if (update_interval) {
           clearInterval(update_interval);
+          btn.innerText = "Start Monitoring"
         }
         else {
           update_interval = setInterval(displayRecords, 1000);
+          btn.innerText = "Stop Monitoring"
         }
       }
 
@@ -104,7 +113,7 @@
           .then(response => response.json())
           .then(data => {
             // parse data into charts
-            output.innerText = JSON.stringify(data);
+            setupChart(data);
           })
       }
     </script>
