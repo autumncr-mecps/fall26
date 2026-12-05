@@ -7,6 +7,7 @@
         background-color: cornflowerblue;
         padding: 10px;
         color: #444;
+        float: right;
       }
     </style>
   </head>
@@ -20,22 +21,38 @@
     <script>
       let output = document.getElementById("output");
       let update_interval;
-      const master_colors = {
-        "72": "#BBBBBB",
-        "73": "#FF0000",
-        "74": "#00FF00"
-      }
+      const colors = ["#BBBBBB", "#FF0000", "#00FF00"];
+      let master_colors = {};
+      let photor_chart;
+      let master_chart;
 
       function setupChart(data) {
-        /*const data = [
-          { light_val: 2010, master: 73, time_as_master: 1, timestamp: 0 },
-          { light_val: 1919, master: 73, time_as_master: 2, timestamp: 1 },
-          { light_val: 3214, master: 72, time_as_master: 1, timestamp: 2 },
-          { light_val: 3512, master: 72, time_as_master: 2, timestamp: 3 },
-          { light_val: 3343, master: 72, time_as_master: 3, timestamp: 4 },
-        ];*/
+        let masters = [];
+        let found_masters = [];
+        for (let i = data.length - 1; i > -1; i--) {
+          idx = found_masters.indexOf(data[i].master);
+          if (idx == -1) {
+            if (!master_colors.hasOwnProperty(data[i].master)) {
+              master_colors[data[i].master] = colors[found_masters.length]
+            }
+            masters.unshift({
+              "master": data[i].master, 
+              "time_as_master": 1,
+              "color": master_colors[data[i].master]
+            });
+            found_masters.unshift(data[i].master);
+          }
+          else {
+            masters[idx].time_as_master++;
+          }
+        }
 
-        new Chart(
+        if (photor_chart) {
+          photor_chart.destroy();
+          master_chart.destroy();
+        }
+
+        photor_chart = new Chart(
           document.getElementById('photor_vals'),
           {
             type: 'line',
@@ -44,7 +61,7 @@
               datasets: [
                 {
                   label: 'Photoresistor Value',
-                  data: data.map(row => row.light_val),
+                  data: data.map(row => row.val),
                   backgroundColor: data.map(row => master_colors[row.master]),
                   segment: {
                     borderColor: ((ctx) => { return ctx.p0.options.backgroundColor })
@@ -53,6 +70,7 @@
               ]
             },
             options: {
+              animations: false,
               scales: {
                 y: {
                   suggestedMin: 0,
@@ -63,20 +81,7 @@
           }
         );
 
-        let masters = [];
-        let found_masters = [];
-        for (let i = data.length - 1; i > -1; i--) {
-          if (found_masters.indexOf(data[i].master) == -1) {
-              masters.unshift({
-                "master": data[i].master, 
-                "time_as_master": data[i].time_as_master,
-                "color": master_colors[data[i].master]
-              });
-              found_masters.unshift(data[i].master);
-          }
-        }
-
-        new Chart(
+        master_chart = new Chart(
           document.getElementById('time_as_master'),
           {
             type: 'bar',
@@ -84,22 +89,23 @@
               labels: masters.map(row => row.master),
               datasets: [
                 {
-                  label: 'Time as Master',
+                  label: 'Time as Master (last 30 seconds)',
                   data: masters.map(row => row.time_as_master),
                   backgroundColor: masters.map(row => row.color)
                 }
               ]
             },
             options: {
+              animations: false
             }
           }
         );
       }
-      setupChart();
 
       function startMonitoring(btn) {
         if (update_interval) {
           clearInterval(update_interval);
+          update_interval = 0;
           btn.innerText = "Start Monitoring"
         }
         else {
