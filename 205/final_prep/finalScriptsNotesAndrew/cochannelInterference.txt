@@ -1,0 +1,46 @@
+CO-CHANNEL INTERFERENCE AND FREQUENCY REUSE
+
+The core formula for co-channel interference ratio (CIR) in a hexagonal cell system is:
+
+CIR = (sqrt(3N))^n / 6
+
+In dB that becomes:
+
+CIR_dB = 10 * n * log10(sqrt(3N)) - 10 * log10(6) CIR_dB = 4.77n - 7.78
+
+Where N is the cluster size (number of channels per cluster) and n is the path loss exponent of the environment.
+
+To solve for the minimum n required:
+
+n = (CIR_dB + 7.78) / (10 * log10(sqrt(3N)))
+
+FOR THIS PROBLEM:
+
+N = 3, CIR required >= 7 dB
+
+sqrt(3 * 3) = 3
+10 * log10(3) = 4.77
+10 * log10(6) = 7.78
+
+4.77n - 7.78 >= 7 
+4.77n >= 14.78 
+n >= 3.1
+
+So you need a path loss exponent of at least 3.1.
+
+PATH LOSS EXPONENT LOOKUP TABLE:
+
+Free space: n = 2 
+Indoor line of sight: n = 1.6 to 1.8
+Suburban / open area: n = 2.7 to 3.0
+Urban (line of sight): n = 2.7 to 3.5 
+Urban (shadowed / obstructed): n = 3 to 5 
+Dense urban / indoors obstructed: n = 4 to 6 
+
+The higher the path loss exponent, the more the co-channel signal is suppressed with distance, which is why dense environments actually help here.
+
+KEY THINGS TO REMEMBER:
+The 6 in the denominator comes from the 6 nearest co-channel interferers in a hexagonal grid. 
+D/R = sqrt(3N) is the reuse ratio, also called Q. 
+If the problem gives you D/R directly, skip that step and just raise it to the n power and divide by 6. 
+Always check whether the question gives you CIR in linear or dB form before plugging in.

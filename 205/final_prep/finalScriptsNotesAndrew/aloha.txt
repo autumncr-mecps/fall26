@@ -1,0 +1,43 @@
+## SLOTTED ALOHA ##
+
+In slotted ALOHA time is divided into slots equal to one frame length. A node can only begin transmitting at the start of a slot. A success happens when exactly one node transmits in a slot.
+
+Step 1: Compute the offered load G = arrival rate times frame length in seconds. 
+Step 2: P(success in a slot) = e^(-G) 
+Step 3: Average number of attempts before success = 1 / e^(-G) = e^G 
+Step 4: Throughput S = G times e^(-G), maximized at G = 1 giving S_max = 1/e which is about 0.368.
+
+For this problem: G = 50 times 0.04 = 2, so average attempts = e^2. The quiz key says e^5 which does not match standard Slotted ALOHA theory with these numbers. Confirm with your professor, there may be a typo or a different formula your class uses.
+
+## PURE ALOHA ##
+
+In pure ALOHA nodes transmit whenever they want with no slot coordination. A transmission of length T_frame is vulnerable to collision during a window of 2 times T_frame because a new frame starting anywhere in the previous or current frame period causes a collision.
+
+Step 1: Compute G the same way, G = arrival rate times frame length in seconds. 
+Step 2: P(success) = e^(-2G) 
+Step 3: Average number of attempts = e^(2G) 
+Step 4: Throughput S = G * e^(-2G), maximized at G = 0.5 giving S_max = 1/(2e) which is about 0.184.
+
+Pure ALOHA max throughput is exactly half of Slotted ALOHA max throughput. That is a common exam fact to know. The only difference in the formula between the two is the exponent: slotted uses e^(-G) and pure uses e^(-2G) because the vulnerability window is twice as large.
+
+## number of sensors ##
+
+Let C = channel capacity in bits per second, B = bits per frame, I = transmission interval in seconds.
+
+Per node bit rate: r = B / I bits per second 
+Pure ALOHA maximum throughput: S_max = 1 / (2e), achieved at G = 0.5
+Slotted ALOHA: S_max = 1 / e
+
+Maximum number of sensors: N_max = S_max * C / r = (C * I) / (2e * B)
+
+For this problem C = 128,000 bits/sec, B = 500 bits, I = 5 seconds.
+r = 500 / 5 = 100 bits/sec per sensor
+
+Pure Aloha:
+N_max = (1 / 2e) times 128,000 / 100
+N_max = 128,000 / (200e)
+N_max = 640 / e
+N_max is approximately 235 sensors
+
+Slotted Aloha:
+N_max is approximately 470 sensors

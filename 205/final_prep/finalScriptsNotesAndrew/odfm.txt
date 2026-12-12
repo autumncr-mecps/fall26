@@ -1,0 +1,14 @@
+BPSK =  1 bit/sym
+QPSK =  2 bit/sym
+16QAM =  4 bit/sym
+64QAM =  6 bit/sym
+
+data per sec = (n bits / sym) * (1 sym / x sec) * num carriers
+
+Mapping table is grey code, so only one bit changes per amplitude
+
+Bit Error Rate
+A = amplitude of signal; for QPSK: A = 1
+N is sigma, from Gaussian Normal(mean, sigma^2)
+P(no flip) = (1 - Q(A/sqrt(2N)))
+P(flip) = Q(A/sqrt(2N))

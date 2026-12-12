@@ -1,0 +1,79 @@
+## CLOCK OFFSET VIA MESSAGE PASSING ##
+
+VARIABLES:
+
+t1 = time node A sends a message, measured on A's clock 
+t2 = time node B receives the message, measured on B's clock 
+t3 = time node B sends its reply, measured on B's clock 
+t4 = time node A receives the reply, measured on A's clock offset = the difference between B's clock and A's clock (what we are solving for) 
+d_prop = one-way propagation delay (the actual physical travel time of the signal)
+
+STEP 1 — FIND THE ROUND TRIP TIME FROM A's PERSPECTIVE:
+
+The total elapsed time A observes from sending to receiving is t4 - t1. 
+This includes two propagation delays (one each way) and however long B held the message before replying, which is t3 - t2.
+
+STEP 2 — ISOLATE THE PROPAGATION DELAY:
+
+Subtract the time B spent processing/holding before responding: round_trip_propagation = (t4 - t1) - (t3 - t2)
+
+Since the signal travels the same path each way, the one-way propagation delay is: 
+d_prop = [(t4 - t1) - (t3 - t2)] / 2
+
+STEP 3 — COMPUTE THE CLOCK OFFSET:
+
+When A sent the message at t1 (on A's clock), it arrived at B at t2 (on B's clock). 
+If there were no offset, B would have read t1 + d_prop. 
+The difference between what B actually read and what it should have read is the offset: offset = t2 - t1 - d_prop
+
+Expanding fully: offset = t2 - t1 - [(t4 - t1) - (t3 - t2)] / 2
+
+INTERPRETATION:
+
+If offset is positive, B's clock is ahead of A's clock. If negative, B's clock is behind. 
+Node B would subtract this offset from its local readings to stay synchronized with node A.
+
+## FREQUENCY DRIFT OF A CRYSTAL OSCILLATOR ##
+
+VARIABLES:
+
+t_A = time according to node A's clock (the reference, always correct) 
+t_B = time according to node B's local clock 
+delta (δ) = the fractional frequency drift of node B's crystal oscillator 
+offset_new = the new clock offset measured at the second round of message passing 
+T_elapsed = the amount of true time (in A's reference) that has passed since the last synchronization
+
+THE CLOCK MODEL:
+
+Node B's clock is modeled as: t_B = (1 + δ) * t_A
+
+This means B's clock ticks slightly faster or slower than A's by a factor of δ. 
+Over time, this causes B's reading to drift away from A's by an amount proportional to how much time has passed.
+
+STEP 1 — FIND THE NEW OFFSET USING THE SAME FORMULA AS QUESTION 3:
+
+Apply the same message passing procedure with the new t1, t2, t3, t4 values: 
+d_prop_new = [(t4 - t1) - (t3 - t2)] / 2 
+offset_new = t2 - t1 - d_prop_new
+
+This step is skipped if we assume (or a question states) that B's clock is set such that it has zero discrepancy with A's clock.
+
+STEP 2 — COMPUTE T_ELAPSED:
+
+This is the true time elapsed since the last synchronization, measured on A's clock. 
+If the second round of message passing happens at a known time after the first, T_elapsed is simply that interval expressed in the same units as the offset (e.g., milliseconds).
+
+STEP 3 — SOLVE FOR δ:
+
+From the clock model, the drift accumulated over T_elapsed is: t_B - t_A = δ * t_A
+
+At the moment of the second message passing, t_A = T_elapsed (measuring from the synchronization event as the origin), and t_B - t_A = offset_new, so: offset_new = δ * T_elapsed
+
+Therefore: δ = offset_new / T_elapsed
+
+INTERPRETATION:
+
+δ is a dimensionless fractional rate. A positive δ means B's oscillator runs fast (gains time). 
+A negative δ means it runs slow (loses time). 
+The magnitude tells you how many seconds of drift occur per second of real time. 
+This value can be used to continuously correct B's clock going forward by applying the inverse scaling: t_A = t_B / (1 + δ).
